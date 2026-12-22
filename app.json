@@ -1,13 +1,15 @@
 {
   "expo": {
-    "name": "days-abroad",
+    "name": "Days Abroad",
     "slug": "days-abroad",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.robinsingh.daysabroad",
+      "appleTeamId": "H84577RBHH"
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +18,28 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.daysabroad.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "output": "single",
+      "favicon": "./public/favicon.png",
+      "name": "Days Abroad",
+      "shortName": "Days Abroad",
+      "lang": "en",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-sharing",
+      "@react-native-community/datetimepicker",
+      "expo-font"
+    ],
+    "scheme": "daysabroad",
+    "experiments": {
+      "typedRoutes": false,
+      "baseUrl": "/days-abroad"
     }
   }
 }

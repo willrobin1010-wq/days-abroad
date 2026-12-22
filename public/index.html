@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <!-- viewport-fit=cover: draw under the notch/home bar (the app pads with safe-area insets).
+         maximum-scale=1: stops iOS zooming the page when a text field is focused. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Track days abroad, per country, and travel expenses. Works offline." />
+    <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1020" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Add to Home Screen: full screen, no browser bar -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Days Abroad" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="__BASE__/manifest.json" />
+    <link rel="icon" type="image/png" href="__BASE__/favicon.png" />
+    <link rel="apple-touch-icon" href="__BASE__/icons/icon-180.png" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        background-color: #f4f5f8;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #0b1020;
+        }
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* iOS zooms into fields with text under 16px; keep them at 16px or more. */
+      input,
+      textarea,
+      select {
+        font-size: max(16px, 1em);
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>You need to enable JavaScript to run Days Abroad.</noscript>
+    <div id="root"></div>
+    <script>
+      // Offline support. Registered only in the built app (the build script fills in __BASE__).
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost' && !'__BASE__'.startsWith('__')) {
+        var hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.register('__BASE__/sw.js', { scope: '__BASE__/' });
+        // When a new version takes over, reload once so the page and its files match.
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (hadController) location.reload();
+          hadController = true;
+        });
+      }
+    </script>
+  </body>
+</html>

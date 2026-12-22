@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Backups exported from the app contain personal data: never commit them
+*backup*.json
+days-abroad-*.csv
+.claude/
