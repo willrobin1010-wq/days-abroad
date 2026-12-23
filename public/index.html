@@ -16,13 +16,34 @@
     <meta name="apple-mobile-web-app-title" content="Days Abroad" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
+    <script>
+      // Home Screen app: the app owns the full screen, so size it to the screen
+      // (not the shorter viewport iOS reports with a translucent status bar).
+      (function () {
+        var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+        if (!standalone) return;
+        function fit() {
+          var portrait = window.innerHeight >= window.innerWidth;
+          // screen.width/height don't swap on rotation in iOS.
+          var full = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+          var h = Math.max(window.innerHeight, full);
+          document.documentElement.style.setProperty('--app-height', h + 'px');
+        }
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+      })();
+    </script>
     <link rel="manifest" href="__BASE__/manifest.json" />
     <link rel="icon" type="image/png" href="__BASE__/favicon.png" />
     <link rel="apple-touch-icon" href="__BASE__/icons/icon-180.png" />
     <style id="expo-reset">
+      /* Fill the whole screen. In an iPhone Home Screen app, height:100% stops short by the
+         status-bar height (the empty band under the tab bar), so a script below sets --app-height. */
       html,
-      body {
-        height: 100%;
+      body,
+      #root {
+        height: var(--app-height, 100%);
       }
       body {
         overflow: hidden;
@@ -38,7 +59,6 @@
       }
       #root {
         display: flex;
-        height: 100%;
         flex: 1;
       }
       /* iOS zooms into fields with text under 16px; keep them at 16px or more. */

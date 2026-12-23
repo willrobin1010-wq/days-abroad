@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
 import { ActivityIndicator, useColorScheme, View } from 'react-native';
 import { DialogHost } from '../components/dialog';
+import { SafeAreaFix } from '../components/SafeAreaFix';
 import { DataProvider } from '../data/DataContext';
 import { StoreProvider } from '../data/StoreProvider';
 import { useColors } from '../theme';
@@ -27,6 +28,7 @@ export default function RootLayout() {
   };
 
   return (
+    <SafeAreaFix>
     <ThemeProvider value={theme}>
       <StatusBar style="auto" />
       <Suspense fallback={<Loading />}>
@@ -46,5 +48,6 @@ export default function RootLayout() {
         </StoreProvider>
       </Suspense>
     </ThemeProvider>
+    </SafeAreaFix>
   );
 }

@@ -2,6 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,6 +14,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useColors } from '../theme';
 
 const ICONS = {
@@ -45,10 +47,13 @@ export function Icon({ name, size = 22, color }: { name: IconName; size?: number
 /** Scrollable screen with the themed background and room for a floating button. */
 export function Screen({ children, fab = false }: { children: ReactNode; fab?: boolean }) {
   const c = useColors();
+  // Web: keep the end of the list clear of the iPhone home bar (iOS does this natively).
+  const insets = useSafeAreaInsets();
+  const homeBar = Platform.OS === 'web' ? insets.bottom : 0;
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={{ padding: space.lg, paddingBottom: fab ? 120 : space.xxl, gap: space.lg }}
+      contentContainerStyle={{ padding: space.lg, paddingBottom: (fab ? 120 : space.xxl) + homeBar, gap: space.lg }}
       keyboardShouldPersistTaps="handled"
       contentInsetAdjustmentBehavior="automatic"
     >

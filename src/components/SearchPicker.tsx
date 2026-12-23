@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useColors } from '../theme';
 import { Icon } from './ui';
@@ -39,7 +39,8 @@ export function SearchPicker({ visible, title, items, selected, onSelect, onClos
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: space.lg }}>
+      {/* On web the sheet is full screen, so keep clear of the status bar / notch. */}
+      <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: space.lg + (Platform.OS === 'web' ? insets.top : 0) }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, marginBottom: space.md }}>
           <Text style={{ flex: 1, fontSize: 20, fontWeight: '700', color: c.text }}>{title}</Text>
           <Pressable onPress={close} hitSlop={12} accessibilityLabel="Close">
