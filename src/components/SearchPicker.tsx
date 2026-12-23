@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useColors } from '../theme';
-import { Icon } from './ui';
+import { Icon, webFocus } from './ui';
 
 export interface PickerItem {
   key: string;
@@ -25,6 +25,7 @@ interface Props {
 export function SearchPicker({ visible, title, items, selected, onSelect, onClose }: Props) {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const [focused, setFocused] = useState(false);
   const [q, setQ] = useState('');
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -54,11 +55,16 @@ export function SearchPicker({ visible, title, items, selected, onSelect, onClos
           placeholderTextColor={c.subtext}
           autoCorrect={false}
           autoFocus
-          style={{
-            marginHorizontal: space.lg, marginBottom: space.sm, backgroundColor: c.card, color: c.text,
-            borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 12, fontSize: 16,
-            borderWidth: 1, borderColor: c.border,
-          }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={[
+            {
+              marginHorizontal: space.lg, marginBottom: space.sm, backgroundColor: c.card, color: c.text,
+              borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 12, fontSize: 16,
+              borderWidth: 1, borderColor: c.border, minWidth: 0,
+            },
+            webFocus(focused, c.accent),
+          ]}
         />
         <FlatList
           data={filtered}

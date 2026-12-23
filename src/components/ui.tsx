@@ -1,5 +1,5 @@
 import { SymbolView } from 'expo-symbols';
-import type { ComponentRef, ReactNode, Ref } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -208,17 +208,33 @@ export function Label({ children }: { children: ReactNode }) {
 
 export function Input({ ref, ...props }: TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>> }) {
   const c = useColors();
+  const [focused, setFocused] = useState(false);
   return (
     <TextInput
       ref={ref}
       placeholderTextColor={c.subtext}
       {...props}
+      onFocus={(e) => {
+        setFocused(true);
+        props.onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        setFocused(false);
+        props.onBlur?.(e);
+      }}
       style={[
-        { backgroundColor: c.card, color: c.text, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, paddingHorizontal: space.md, paddingVertical: 12, fontSize: 16 },
+        { backgroundColor: c.card, color: c.text, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, paddingHorizontal: space.md, paddingVertical: 12, fontSize: 16, minWidth: 0 },
+        webFocus(focused, c.accent),
         props.style,
       ]}
     />
   );
+}
+
+/** Web: replace the browser's focus ring with the app's accent border (native has no ring). */
+export function webFocus(focused: boolean, accent: string) {
+  if (Platform.OS !== 'web') return null;
+  return { outlineStyle: 'none', ...(focused ? { borderColor: accent } : null) } as object;
 }
 
 /** A button-looking field that shows a value and opens something on press. */

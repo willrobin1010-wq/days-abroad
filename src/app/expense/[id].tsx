@@ -124,12 +124,16 @@ export default function ExpenseForm() {
             placeholderTextColor={c.subtext}
             keyboardType="decimal-pad"
             autoFocus={!existing}
-            style={{ flex: 1, fontSize: 48, fontWeight: '800', color: c.text, paddingVertical: space.sm }}
+            // minWidth/flexBasis 0: on web an <input> is ~20 characters wide by default and would push the currency button off screen.
+            style={[
+              { flex: 1, flexBasis: 0, minWidth: 0, fontSize: 48, fontWeight: '800', color: c.text, paddingVertical: space.sm },
+              Platform.OS === 'web' && ({ outlineStyle: 'none' } as object),
+            ]}
           />
           <Pressable
             onPress={() => setPicker('currency')}
             accessibilityLabel="Currency"
-            style={{ backgroundColor: c.chip, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12 }}
+            style={{ flexShrink: 0, backgroundColor: c.chip, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 12 }}
           >
             <Text style={{ fontSize: 20, fontWeight: '700', color: c.text }}>{currencyLabel(currency)} ▾</Text>
           </Pressable>
