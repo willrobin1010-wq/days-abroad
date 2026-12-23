@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Suspense } from 'react';
 import { ActivityIndicator, useColorScheme, View } from 'react-native';
+import { AppErrorBoundary } from '../components/AppErrorBoundary';
 import { DialogHost } from '../components/dialog';
 import { SafeAreaFix } from '../components/SafeAreaFix';
 import { DataProvider } from '../data/DataContext';
@@ -31,6 +32,7 @@ export default function RootLayout() {
     <SafeAreaFix>
     <ThemeProvider value={theme}>
       <StatusBar style="auto" />
+      <AppErrorBoundary dark={scheme === 'dark'}>
       <Suspense fallback={<Loading />}>
         <StoreProvider>
           <DataProvider>
@@ -47,6 +49,7 @@ export default function RootLayout() {
           </DataProvider>
         </StoreProvider>
       </Suspense>
+      </AppErrorBoundary>
     </ThemeProvider>
     </SafeAreaFix>
   );

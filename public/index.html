@@ -77,11 +77,21 @@
       // Offline support. Registered only in the built app (the build script fills in __BASE__).
       if ('serviceWorker' in navigator && location.hostname !== 'localhost' && !'__BASE__'.startsWith('__')) {
         var hadController = !!navigator.serviceWorker.controller;
-        navigator.serviceWorker.register('__BASE__/sw.js', { scope: '__BASE__/' });
-        // When a new version takes over, reload once so the page and its files match.
+        var updateReady = false;
+        navigator.serviceWorker.register('__BASE__/sw.js', { scope: '__BASE__/' }).then(function (reg) {
+          // Look for a new version whenever the app comes back to the foreground.
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') reg.update().catch(function () {});
+          });
+        }).catch(function () {});
+        // A new version took over: switch to it when the app is next hidden and shown again,
+        // so it never reloads while you are typing.
         navigator.serviceWorker.addEventListener('controllerchange', function () {
-          if (hadController) location.reload();
+          if (hadController) updateReady = true;
           hadController = true;
+        });
+        document.addEventListener('visibilitychange', function () {
+          if (updateReady && document.visibilityState === 'visible') location.reload();
         });
       }
     </script>

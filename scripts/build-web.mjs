@@ -71,21 +71,35 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('days-abroad-') && k !== CACHE).map((k) => caches.delete(k))))
+      // Keep the previous version's files too: a page that is still open on the old
+      // version can keep loading its screens. Anything older is removed.
+      .then((keys) => {
+        const ours = keys.filter((k) => k.startsWith('days-abroad-') && k !== CACHE);
+        return Promise.all(ours.slice(0, Math.max(0, ours.length - 1)).map((k) => caches.delete(k)));
+      })
       .then(() => self.clients.claim()),
   );
 });
 
 // Cache first: the app opens instantly and offline. A new deploy changes this file,
-// so the browser installs the new version in the background and the page reloads once.
+// so the browser installs the new version in the background; the page switches to it
+// the next time the app comes back to the foreground (never in the middle of typing).
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(BASE + '/')) return;
   if (req.mode === 'navigate') {
-    event.respondWith(caches.match(INDEX).then((hit) => hit || fetch(req)));
+    // Prefer this version's page; fall back to any cached copy, then the network.
+    event.respondWith(
+      caches
+        .open(CACHE)
+        .then((c) => c.match(INDEX))
+        .then((hit) => hit || caches.match(INDEX))
+        .then((hit) => hit || fetch(req)),
+    );
     return;
   }
+  // caches.match looks in every cache, so files of the previous version are still found.
   event.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
 });
 `;

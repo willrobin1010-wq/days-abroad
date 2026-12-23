@@ -53,6 +53,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(null);
   const [today, setToday] = useState(todayISO());
   const [period, setPeriod] = useState<Period>({ kind: 'all' });
+  const [fatal, setFatal] = useState<unknown>(null);
 
   const apply = useCallback((d: Snapshot) => {
     setStays(d.stays);
@@ -70,9 +71,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    loadAll(store).then((d) => {
-      if (alive) apply(d);
-    });
+    loadAll(store).then(
+      (d) => {
+        if (!alive) return;
+        apply(d);
+        // Started fine: allow one automatic recovery reload again next time.
+        if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem('days-abroad:auto-reload');
+      },
+      (e) => {
+        if (alive) setFatal(e);
+      },
+    );
     return () => {
       alive = false;
     };
@@ -91,6 +100,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     () => ({ loaded, stays, expenses, settings, countryCurrencies, today, period, setPeriod, lastBackupAt, reload, store }),
     [loaded, stays, expenses, settings, countryCurrencies, today, period, lastBackupAt, reload, store],
   );
+  if (fatal) throw fatal; // shown by AppErrorBoundary
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
